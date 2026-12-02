@@ -327,12 +327,13 @@ async function releaseEdit(args: string[], ctx?: RepoContext): Promise<string> {
 
   const rawFields: string[] = [];
   if (name !== undefined) rawFields.push(`name=${name}`);
-  if (body !== undefined) rawFields.push(`description=${body}`);
   if (prerelease) rawFields.push(`released_at=${PRERELEASE_RELEASED_AT}`);
 
   const release = await glApi<Json>(releasePath(ctx, tag), {
     method: "PUT",
     rawFields,
+    stdinField:
+      body !== undefined ? { name: "description", value: body } : undefined,
     ctx,
   });
 

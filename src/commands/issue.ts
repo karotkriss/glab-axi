@@ -285,7 +285,8 @@ async function issueCreate(args: string[], ctx?: RepoContext): Promise<string> {
   const confidential = takeBoolFlag(args, "--confidential");
 
   const rawFields = [`title=${title}`];
-  if (body !== undefined) rawFields.push(`description=${body}`);
+  const stdinField =
+    body !== undefined ? { name: "description", value: body } : undefined;
   if (label) rawFields.push(`labels=${label}`);
   const fields: string[] = [];
   if (assignee)
@@ -298,6 +299,7 @@ async function issueCreate(args: string[], ctx?: RepoContext): Promise<string> {
     method: "POST",
     rawFields,
     fields,
+    stdinField,
     ctx,
   });
   return renderOutput([
@@ -328,14 +330,15 @@ async function issueEdit(args: string[], ctx?: RepoContext): Promise<string> {
   const rawFields: string[] = [];
   const fields: string[] = [];
   if (title) rawFields.push(`title=${title}`);
-  if (body !== undefined) rawFields.push(`description=${body}`);
+  const stdinField =
+    body !== undefined ? { name: "description", value: body } : undefined;
   if (label) rawFields.push(`labels=${label}`);
   if (milestone)
     fields.push(`milestone_id=${await resolveMilestoneId(milestone, ctx)}`);
   if (assignee)
     fields.push(`assignee_ids=${await resolveUserId(assignee, ctx)}`);
 
-  if (rawFields.length === 0 && fields.length === 0) {
+  if (rawFields.length === 0 && fields.length === 0 && !stdinField) {
     throw new AxiError("No update flags provided", "VALIDATION_ERROR", [
       "Pass at least one of --title, --body, --label, --assignee, --milestone",
     ]);
@@ -345,6 +348,7 @@ async function issueEdit(args: string[], ctx?: RepoContext): Promise<string> {
     method: "PUT",
     rawFields,
     fields,
+    stdinField,
     ctx,
   });
   return renderOutput([
@@ -441,7 +445,7 @@ async function issueComment(
   const iid = takeNumber(args, "issue");
   await glApi<Json>(issuePath(ctx, iid, "/notes"), {
     method: "POST",
-    rawFields: [`body=${body}`],
+    stdinField: { name: "body", value: body ?? "" },
     ctx,
   });
   return renderOutput([

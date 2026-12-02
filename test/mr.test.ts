@@ -1040,7 +1040,10 @@ describe("mr approve / comment", () => {
     glApiMock.mockResolvedValueOnce({});
     await mrCommand(["comment", "42", "--body", "hi"], ctx);
     expect(glApiMock.mock.calls[0][0]).toContain("/notes");
-    expect(glApiMock.mock.calls[0][1].rawFields).toContain("body=hi");
+    expect(glApiMock.mock.calls[0][1].stdinField).toEqual({
+      name: "body",
+      value: "hi",
+    });
   });
 });
 

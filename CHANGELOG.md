@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A long body no longer fails with `spawn E2BIG`. `issue create/edit/comment`, `mr create/update/comment/merge`, and `release edit` now pass the `--body`/`--body-file` text to the wrapped CLI on stdin instead of as one command-line argument, which Linux limits to 128 KiB.
+
 ## [0.8.0] - 2026-11-20
 
 ### Changed

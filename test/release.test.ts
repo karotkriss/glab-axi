@@ -289,7 +289,8 @@ describe("release edit", () => {
     const [path, opts] = glApiMock.mock.calls[0];
     expect(path).toBe(`projects/${PID}/releases/v1.0.0`);
     expect(opts.method).toBe("PUT");
-    expect(opts.rawFields).toEqual(["name=One", "description=notes"]);
+    expect(opts.rawFields).toEqual(["name=One"]);
+    expect(opts.stdinField).toEqual({ name: "description", value: "notes" });
     expect(out).toContain("updated:");
   });
 

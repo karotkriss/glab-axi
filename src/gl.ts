@@ -39,7 +39,8 @@ export interface GlApiOptions {
    * emitted as `-F <name>=@-`. Use it for anything secret: every element of a
    * child's argument list is world-readable at /proc/<pid>/cmdline for the
    * lifetime of the process, so a credential passed as `-f value=...` is
-   * readable by any other process on the machine.
+   * readable by any other process on the machine. Use it for long user text
+   * too: one argument over 128 KiB fails to spawn with E2BIG on Linux.
    *
    * The `@` form is read verbatim as a string - the type inference `-F`
    * normally applies is NOT applied to a value read this way (verified against
