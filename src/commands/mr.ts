@@ -547,7 +547,8 @@ async function mrCreate(args: string[], ctx?: RepoContext): Promise<string> {
     `target_branch=${targetBranch}`,
     `title=${title}`,
   ];
-  if (body !== undefined) rawFields.push(`description=${body}`);
+  const stdinField =
+    body !== undefined ? { name: "description", value: body } : undefined;
   if (label) rawFields.push(`labels=${label}`);
   const fields: string[] = [];
   if (assignee)
@@ -565,6 +566,7 @@ async function mrCreate(args: string[], ctx?: RepoContext): Promise<string> {
       method: "POST",
       rawFields,
       fields,
+      stdinField,
       ctx,
     },
   );
@@ -636,7 +638,8 @@ async function mrUpdate(args: string[], ctx?: RepoContext): Promise<string> {
     rawFields.push(
       `title=${draft && !DRAFT_PREFIX.test(title) ? `Draft: ${title}` : title}`,
     );
-  if (body !== undefined) rawFields.push(`description=${body}`);
+  const stdinField =
+    body !== undefined ? { name: "description", value: body } : undefined;
   if (label !== undefined) rawFields.push(`labels=${label}`);
   if (targetBranch !== undefined)
     rawFields.push(`target_branch=${targetBranch}`);
@@ -654,11 +657,12 @@ async function mrUpdate(args: string[], ctx?: RepoContext): Promise<string> {
   }
 
   let result: Json | undefined;
-  if (rawFields.length > 0 || fields.length > 0) {
+  if (rawFields.length > 0 || fields.length > 0 || stdinField) {
     result = await glApi<Json>(mrPath(ctx, iid), {
       method: "PUT",
       rawFields,
       fields,
+      stdinField,
       ctx,
     });
   }
@@ -1184,7 +1188,6 @@ async function mrMerge(args: string[], ctx?: RepoContext): Promise<string> {
   // no pipeline (or it already passed) GitLab merges immediately instead, which
   // is why awaitHeadPipeline gates it first.
   if (auto) fields.push("merge_when_pipeline_succeeds=true");
-  if (body !== undefined) rawFields.push(`merge_commit_message=${body}`);
   // GitLab refuses the merge (409) unless the source branch head is still this
   // commit, so a push landing after verification cannot be merged unverified.
   // Auto-merge pins the head its gate pipeline ran on the same way.
@@ -1197,6 +1200,10 @@ async function mrMerge(args: string[], ctx?: RepoContext): Promise<string> {
       method: "PUT",
       fields,
       rawFields,
+      stdinField:
+        body !== undefined
+          ? { name: "merge_commit_message", value: body }
+          : undefined,
       ctx,
     });
   } catch (err) {
@@ -1376,7 +1383,7 @@ async function mrComment(args: string[], ctx?: RepoContext): Promise<string> {
   const iid = takeNumber(args, "merge request");
   await glApi<Json>(mrPath(ctx, iid, "/notes"), {
     method: "POST",
-    rawFields: [`body=${body}`],
+    stdinField: { name: "body", value: body ?? "" },
     ctx,
   });
   return renderOutput([

@@ -213,7 +213,7 @@ describe("issue create", () => {
     );
   });
 
-  it("POSTs title/description as rawFields", async () => {
+  it("POSTs title as a rawField and description on stdin", async () => {
     glApiMock.mockResolvedValueOnce(issue({ iid: 7 }));
     await issueCommand(
       ["create", "--title", "T", "--body", "B", "--label", "bug"],
@@ -223,7 +223,7 @@ describe("issue create", () => {
     expect(call[0]).toBe(`projects/${PID}/issues`);
     expect(call[1].method).toBe("POST");
     expect(call[1].rawFields).toContain("title=T");
-    expect(call[1].rawFields).toContain("description=B");
+    expect(call[1].stdinField).toEqual({ name: "description", value: "B" });
     expect(call[1].rawFields).toContain("labels=bug");
   });
 
@@ -309,7 +309,10 @@ describe("issue comment", () => {
     glApiMock.mockResolvedValueOnce({});
     await issueCommand(["comment", "42", "--body", "hi"], ctx);
     expect(glApiMock.mock.calls[0][0]).toContain("/notes");
-    expect(glApiMock.mock.calls[0][1].rawFields).toContain("body=hi");
+    expect(glApiMock.mock.calls[0][1].stdinField).toEqual({
+      name: "body",
+      value: "hi",
+    });
   });
 });
 
